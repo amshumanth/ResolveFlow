@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket Detail — ResolveFlow SLA Helpdesk</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<nav class="navbar">
+    <a href="/dashboard.html" class="navbar-brand">
+        <span class="brand-mark">RF</span>
+        <div>
+            ResolveFlow
+            <span class="brand-sub">Incident Thread &amp; Audit Timeline</span>
+        </div>
+    </a>
+    <div class="navbar-right">
+        <a href="/dashboard.html" class="btn btn-ghost-light btn-sm">&larr; Back to Dashboard</a>
+        <div class="user-chip">
+            <span id="navUserName">Loading...</span>
+            <span class="badge" id="navUserRole"></span>
+        </div>
+        <button type="button" class="btn btn-ghost-light btn-sm" id="logoutBtn">Logout</button>
+    </div>
+</nav>
+
+<main class="container">
+    <div id="detailError" class="error-inline hidden"></div>
+
+    <div class="detail-grid" id="detailContent">
+        <!-- Left Column: Ticket Metadata, Live SLA Card & Conversation -->
+        <div style="display: grid; gap: 20px;">
+            <section class="card">
+                <div class="card-header">
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                            <strong id="ticketCode" style="font-size: 1.05rem;">—</strong>
+                            <span class="badge" id="ticketPriorityBadge"></span>
+                            <span class="badge" id="ticketStatusBadge"></span>
+                            <span class="badge badge-escalated hidden" id="ticketEscalatedBadge">ESCALATED</span>
+                        </div>
+                        <h1 class="page-title mt-12" id="ticketTitle" style="font-size: 1.35rem;">Loading ticket...</h1>
+                    </div>
+                    <div class="action-group" id="ticketActionButtons"></div>
+                </div>
+
+                <div class="alert-banner hidden" id="ticketEscalationBox" style="margin-bottom: 14px;">
+                    <div>
+                        <strong>Escalation Active:</strong>
+                        <span id="ticketEscalationReason"></span>
+                        <span class="text-muted" id="ticketEscalatedAt"></span>
+                    </div>
+                </div>
+
+                <p id="ticketDescription" style="white-space: pre-wrap; color: var(--text-primary);"></p>
+
+                <!-- Live SLA Status Card -->
+                <div class="meta-grid mt-16">
+                    <div class="meta-item">
+                        <div class="meta-label">Live SLA Status</div>
+                        <div class="meta-value">
+                            <span class="sla-timer" id="liveSlaBadge">—</span>
+                        </div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">SLA Due Deadline</div>
+                        <div class="meta-value" id="slaDueAtValue">—</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Total Paused Time</div>
+                        <div class="meta-value" id="totalPausedValue">0m</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Policy Targets (Resp / Resolve)</div>
+                        <div class="meta-value" id="policyTargetsValue">—</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Requester</div>
+                        <div class="meta-value" id="requesterValue">—</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Assigned Technician</div>
+                        <div class="meta-value" id="assigneeValue">—</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Category</div>
+                        <div class="meta-value" id="categoryValue">—</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Created / Resolved</div>
+                        <div class="meta-value" id="timestampsValue">—</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Threaded Conversation -->
+            <section class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Incident Conversation</h2>
+                    <span class="text-muted" id="commentCountLabel">0 messages</span>
+                </div>
+
+                <div class="comment-list" id="commentList">
+                    <div class="text-muted">No comments yet.</div>
+                </div>
+
+                <div class="info-inline hidden" id="employeeResumeHint">
+                    This ticket is currently <strong>PENDING_USER</strong> (SLA clock paused). Posting a reply will automatically resume the SLA clock and move the ticket back to <strong>IN_PROGRESS</strong>.
+                </div>
+
+                <form id="commentForm">
+                    <div class="form-group">
+                        <label class="form-label" for="commentContent">Add Reply or Diagnostic Update</label>
+                        <textarea class="form-control" id="commentContent" placeholder="Write your message here..." required></textarea>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+                        <label class="hidden" id="internalNoteToggleWrap" style="display: flex; align-items: center; gap: 8px; font-size: 0.875rem; font-weight: 600; color: #92400e; cursor: pointer;">
+                            <input type="checkbox" id="isInternalNote">
+                            Internal Staff Note (visible only to Agents &amp; Lead)
+                        </label>
+                        <button type="submit" class="btn btn-primary" id="submitCommentBtn">Post Comment</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+
+        <!-- Right Column: Vertical Chronological Audit Trail Timeline -->
+        <aside class="card">
+            <div class="card-header">
+                <h2 class="card-title">Immutable Audit Trail</h2>
+                <span class="text-muted" id="auditCountLabel">0 events</span>
+            </div>
+            <div class="timeline" id="auditTimeline">
+                <div class="text-muted">Loading audit history...</div>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<!-- Escalate Modal -->
+<div class="modal-backdrop hidden" id="detailEscalateModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 class="card-title">Escalate Ticket to Team Lead</h3>
+            <button type="button" class="modal-close" id="closeDetailEscalateModal">&times;</button>
+        </div>
+        <form id="detailEscalateForm">
+            <div class="form-group">
+                <label class="form-label" for="detailEscalateReason">Escalation Reason</label>
+                <textarea class="form-control" id="detailEscalateReason" minlength="5" maxlength="500"
+                          placeholder="State blocker or urgency reason..." required></textarea>
+            </div>
+            <div class="action-group" style="justify-content: flex-end;">
+                <button type="button" class="btn btn-secondary" id="cancelDetailEscalateBtn">Cancel</button>
+                <button type="submit" class="btn btn-danger">Confirm Escalation</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/ticket-detail.js"></script>
+</body>
+</html>

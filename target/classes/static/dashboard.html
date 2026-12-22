@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workspace — ResolveFlow SLA Helpdesk</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<nav class="navbar">
+    <a href="/dashboard.html" class="navbar-brand">
+        <span class="brand-mark">RF</span>
+        <div>
+            ResolveFlow
+            <span class="brand-sub">SLA Incident Escalation Workspace</span>
+        </div>
+    </a>
+    <div class="navbar-right">
+        <div class="user-chip">
+            <span id="navUserName">Loading...</span>
+            <span class="user-dept" id="navUserDept"></span>
+            <span class="badge" id="navUserRole"></span>
+        </div>
+        <button type="button" class="btn btn-ghost-light btn-sm" id="logoutBtn">Logout</button>
+    </div>
+</nav>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title" id="workspaceTitle">IT Helpdesk Dashboard</h1>
+            <p class="page-subtitle" id="workspaceSubtitle">Loading workspace...</p>
+        </div>
+        <div class="header-actions">
+            <button type="button" class="btn btn-primary hidden" id="openCreateTicketBtn">+ Raise New Ticket</button>
+            <button type="button" class="btn btn-primary hidden" id="openUserMgmtBtn">Manage Accounts</button>
+            <button type="button" class="btn btn-secondary hidden" id="openSlaPolicyBtn">Configure SLA Policies</button>
+            <button type="button" class="btn btn-secondary" id="refreshBtn">Refresh</button>
+        </div>
+    </div>
+
+    <!-- Lead Escalation Alert Banner -->
+    <div class="alert-banner hidden" id="escalationBanner">
+        <div>
+            <strong>Escalation Alert:</strong>
+            <span id="escalationBannerText">0 tickets currently escalated or breached SLA.</span>
+        </div>
+        <button type="button" class="btn btn-danger btn-sm" id="filterEscalatedBtn">View Escalated Only</button>
+    </div>
+
+    <!-- KPI Summary Row -->
+    <section class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-label">Open &amp; Active</div>
+            <div class="kpi-value" id="kpiOpen">0</div>
+            <div class="kpi-hint" id="kpiOpenHint">Open + In Progress</div>
+        </div>
+        <div class="kpi-card kpi-paused">
+            <div class="kpi-label">Paused (Waiting on User)</div>
+            <div class="kpi-value" id="kpiPaused">0</div>
+            <div class="kpi-hint">SLA clock frozen</div>
+        </div>
+        <div class="kpi-card kpi-escalated">
+            <div class="kpi-label">Escalated / Breached</div>
+            <div class="kpi-value" id="kpiEscalated">0</div>
+            <div class="kpi-hint">Immediate lead attention</div>
+        </div>
+        <div class="kpi-card kpi-resolved">
+            <div class="kpi-label">Resolved</div>
+            <div class="kpi-value" id="kpiResolved">0</div>
+            <div class="kpi-hint">Awaiting closure or closed</div>
+        </div>
+    </section>
+
+    <!-- Team Lead Agent Workload Breakdown -->
+    <section class="card mb-16 hidden" id="workloadSection">
+        <div class="card-header">
+            <h2 class="card-title">Support Agent Workload Distribution</h2>
+            <span class="text-muted">Auto-assignment routes new tickets to the agent with fewest active incidents</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Agent</th>
+                    <th>Department</th>
+                    <th>Open</th>
+                    <th>In Progress</th>
+                    <th>Paused</th>
+                    <th>Total Active</th>
+                    <th>Escalated</th>
+                </tr>
+                </thead>
+                <tbody id="workloadTableBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Tickets Table -->
+    <section class="card">
+        <div class="card-header">
+            <h2 class="card-title" id="ticketTableTitle">Incidents</h2>
+            <div class="filter-bar">
+                <select class="form-control form-control-sm" id="filterStatus">
+                    <option value="">All Statuses</option>
+                    <option value="OPEN">OPEN</option>
+                    <option value="IN_PROGRESS">IN_PROGRESS</option>
+                    <option value="PENDING_USER">PENDING_USER</option>
+                    <option value="RESOLVED">RESOLVED</option>
+                    <option value="CLOSED">CLOSED</option>
+                </select>
+                <select class="form-control form-control-sm" id="filterPriority">
+                    <option value="">All Priorities</option>
+                    <option value="CRITICAL">CRITICAL</option>
+                    <option value="HIGH">HIGH</option>
+                    <option value="MEDIUM">MEDIUM</option>
+                    <option value="LOW">LOW</option>
+                </select>
+                <select class="form-control form-control-sm" id="filterEscalated">
+                    <option value="">All Escalation States</option>
+                    <option value="true">Escalated Only</option>
+                    <option value="false">Not Escalated</option>
+                </select>
+                <button type="button" class="btn btn-secondary btn-sm" id="clearFiltersBtn">Clear</button>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Ticket</th>
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Requester</th>
+                    <th>Assignee</th>
+                    <th>Live SLA Countdown</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody id="ticketsTableBody">
+                <tr><td colspan="8" class="text-muted">Loading tickets...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<!-- Create Ticket Modal (EMPLOYEE) -->
+<div class="modal-backdrop hidden" id="createTicketModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 class="card-title">Raise New IT Incident Ticket</h3>
+            <button type="button" class="modal-close" data-close-modal="createTicketModal">&times;</button>
+        </div>
+        <div id="createTicketError" class="error-inline hidden"></div>
+        <form id="createTicketForm">
+            <div class="form-group">
+                <label class="form-label" for="ticketTitle">Incident Title</label>
+                <input class="form-control" id="ticketTitle" type="text" minlength="5" maxlength="200"
+                       placeholder="e.g., Unable to connect to Mumbai VPN gateway" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="ticketCategory">Category</label>
+                <select class="form-control" id="ticketCategory" required></select>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="ticketPriority">Priority (Determines SLA Target)</label>
+                <select class="form-control" id="ticketPriority" required></select>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="ticketDescription">Detailed Description</label>
+                <textarea class="form-control" id="ticketDescription" minlength="10" maxlength="5000"
+                          placeholder="Describe impact, error codes, and affected systems..." required></textarea>
+            </div>
+            <div class="action-group" style="justify-content: flex-end;">
+                <button type="button" class="btn btn-secondary" data-close-modal="createTicketModal">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="submitCreateTicketBtn">Submit &amp; Auto-Assign</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Escalate Ticket Modal (AGENT) -->
+<div class="modal-backdrop hidden" id="escalateModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 class="card-title">Escalate Ticket to Team Lead</h3>
+            <button type="button" class="modal-close" data-close-modal="escalateModal">&times;</button>
+        </div>
+        <div id="escalateError" class="error-inline hidden"></div>
+        <form id="escalateForm">
+            <input type="hidden" id="escalateTicketId">
+            <p class="text-muted mb-16" id="escalateTicketLabel"></p>
+            <div class="form-group">
+                <label class="form-label" for="escalateReason">Escalation Reason / Blocker</label>
+                <textarea class="form-control" id="escalateReason" minlength="5" maxlength="500"
+                          placeholder="Explain why Lead intervention or cross-team approval is required..." required></textarea>
+            </div>
+            <div class="action-group" style="justify-content: flex-end;">
+                <button type="button" class="btn btn-secondary" data-close-modal="escalateModal">Cancel</button>
+                <button type="submit" class="btn btn-danger" id="submitEscalateBtn">Confirm Escalation</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- SLA Policy Editor Modal (LEAD) -->
+<div class="modal-backdrop hidden" id="slaPolicyModal">
+    <div class="modal-card" style="max-width: 640px;">
+        <div class="modal-header">
+            <h3 class="card-title">Configure Organization SLA Policies</h3>
+            <button type="button" class="modal-close" data-close-modal="slaPolicyModal">&times;</button>
+        </div>
+        <p class="text-muted mb-16">
+            Changes apply immediately to newly created tickets. Resolution time must be greater than or equal to Response time.
+        </p>
+        <div id="slaPolicyError" class="error-inline hidden"></div>
+        <div id="slaPolicyList" style="display: grid; gap: 12px;"></div>
+    </div>
+</div>
+
+<!-- User & Staff Account Management Modal (LEAD) -->
+<div class="modal-backdrop hidden" id="userMgmtModal">
+    <div class="modal-card" style="max-width: 720px;">
+        <div class="modal-header">
+            <h3 class="card-title">Manage Organization Accounts</h3>
+            <button type="button" class="modal-close" data-close-modal="userMgmtModal">&times;</button>
+        </div>
+        <div id="userMgmtError" class="error-inline hidden"></div>
+
+        <form id="createUserForm" class="meta-item mb-16">
+            <div class="demo-box-title">Create New Agent / Lead / Employee Account</div>
+            <div class="meta-grid" style="margin-top: 8px;">
+                <div class="form-group">
+                    <label class="form-label" for="newUserFullName">Full Name</label>
+                    <input class="form-control" id="newUserFullName" type="text" placeholder="e.g., Arjun Mehta" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="newUserEmail">Corporate Email</label>
+                    <input class="form-control" id="newUserEmail" type="email" placeholder="arjun.mehta@nexatech.in" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="newUserDept">Department</label>
+                    <input class="form-control" id="newUserDept" type="text" placeholder="e.g., Cloud &amp; IAM Support" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="newUserRole">Role</label>
+                    <select class="form-control" id="newUserRole" required>
+                        <option value="AGENT">AGENT (Support Technician)</option>
+                        <option value="LEAD">LEAD (Team Lead / Admin)</option>
+                        <option value="EMPLOYEE">EMPLOYEE</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="newUserPassword">Initial Password (min 6 chars)</label>
+                <input class="form-control" id="newUserPassword" type="password" minlength="6" placeholder="Set password" required>
+            </div>
+            <div class="action-group" style="justify-content: flex-end;">
+                <button type="submit" class="btn btn-primary btn-sm" id="submitCreateUserBtn">+ Create Account</button>
+            </div>
+        </form>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Name &amp; Email</th>
+                    <th>Role</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody id="usersTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/dashboard.js"></script>
+</body>
+</html>

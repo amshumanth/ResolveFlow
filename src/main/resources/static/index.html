@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResolveFlow — IT Helpdesk &amp; SLA Escalation Tracker</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<div class="auth-shell">
+    <div class="auth-container">
+        <section class="auth-hero">
+            <div>
+                <div class="navbar-brand">
+                    <span class="brand-mark">RF</span>
+                    <div>
+                        ResolveFlow
+                        <span class="brand-sub">NexaTech Enterprise IT Operations</span>
+                    </div>
+                </div>
+                <h1>SLA-Driven IT Helpdesk &amp; Incident Escalation Tracker</h1>
+                <p>
+                    Automated least-busy technician routing, strict lifecycle state transitions,
+                    pause-aware SLA countdown clocks, and immutable incident audit trails.
+                </p>
+            </div>
+
+            <div class="sla-legend">
+                <div class="sla-legend-item">
+                    <span>CRITICAL Priority</span>
+                    <strong>15m Resp / 1h Resolve</strong>
+                </div>
+                <div class="sla-legend-item">
+                    <span>HIGH Priority</span>
+                    <strong>1h Resp / 4h Resolve</strong>
+                </div>
+                <div class="sla-legend-item">
+                    <span>MEDIUM Priority</span>
+                    <strong>4h Resp / 24h Resolve</strong>
+                </div>
+                <div class="sla-legend-item">
+                    <span>LOW Priority</span>
+                    <strong>8h Resp / 72h Resolve</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="auth-panel">
+            <div class="tabs">
+                <button type="button" class="tab-btn active" id="tabLogin">Sign In</button>
+                <button type="button" class="tab-btn" id="tabRegister">Create Account</button>
+            </div>
+
+            <div id="authError" class="error-inline hidden"></div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label" for="loginEmail">Corporate Email</label>
+                    <input class="form-control" id="loginEmail" type="email" placeholder="name@nexatech.in" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="loginPassword">Password</label>
+                    <input class="form-control" id="loginPassword" type="password" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;" id="loginSubmitBtn">
+                    Sign In to Workspace
+                </button>
+            </form>
+
+            <form id="registerForm" class="hidden">
+                <div class="form-group">
+                    <label class="form-label" for="regName">Full Name</label>
+                    <input class="form-control" id="regName" type="text" placeholder="e.g., Siddharth Menon" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="regEmail">Corporate Email</label>
+                    <input class="form-control" id="regEmail" type="email" placeholder="siddharth.menon@nexatech.in" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="regDept">Department</label>
+                    <input class="form-control" id="regDept" type="text" placeholder="e.g., Cloud Platform Engineering" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="regRole">Account Role</label>
+                    <select class="form-control" id="regRole" required>
+                        <option value="EMPLOYEE">EMPLOYEE — Raise &amp; track own IT tickets</option>
+                        <option value="AGENT">AGENT — Support Technician work queue</option>
+                        <option value="LEAD">LEAD — IT Team Lead / Operations Admin</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="regPassword">Password (min 6 chars)</label>
+                    <input class="form-control" id="regPassword" type="password" minlength="6" placeholder="Create password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;" id="registerSubmitBtn">
+                    Create Account
+                </button>
+            </form>
+
+            <div class="demo-box">
+                <div class="demo-box-title">Quick Demo Accounts (Password: Demo@123)</div>
+                <div class="demo-grid">
+                    <button type="button" class="demo-btn" data-email="priya.sharma@nexatech.in">
+                        <strong>Priya Sharma</strong>
+                        <span>EMPLOYEE · Product Eng</span>
+                    </button>
+                    <button type="button" class="demo-btn" data-email="ananya.deshmukh@nexatech.in">
+                        <strong>Ananya Deshmukh</strong>
+                        <span>AGENT · Network Support</span>
+                    </button>
+                    <button type="button" class="demo-btn" data-email="rohan.kulkarni@nexatech.in">
+                        <strong>Rohan Kulkarni</strong>
+                        <span>AGENT · App Support</span>
+                    </button>
+                    <button type="button" class="demo-btn" data-email="vikram.rao@nexatech.in">
+                        <strong>Vikramaditya Rao</strong>
+                        <span>LEAD · IT Ops Admin</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+</body>
+</html>
